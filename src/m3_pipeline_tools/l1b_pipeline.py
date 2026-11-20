@@ -374,9 +374,20 @@ def run_l1b_new_pipeline(moonager: PipeManager):
         bands=moonager.l0_flicker_bands,
         l1b_samples=moonager.l1b_samples,
     )
-    # add offsets where one offset map defined for all bands.
+    # subtract offsets where one offset map defined for all bands.
     # this might change.
-    obs_image = obs_image + offset_map[:, np.newaxis, :]
+    obs_image = obs_image - offset_map[:, np.newaxis, :]
+    # if moonager.verbose:
+    #     # temporarily write offset maps
+    #     if moonager.reverse_lines:
+    #         offset_map = offset_map[::-1, :]
+    #     if moonager.reverse_samples:
+    #         offset_map = offset_map[:, ::-1]
+    #     fits.writeto(
+    #         f"{moonager.obs_id}_offset_map.fits",
+    #         offset_map,
+    #         overwrite=True
+    #     )
     del offset_map
 
     # (6) Dark Pedestal Shift Correction
