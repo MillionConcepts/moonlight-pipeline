@@ -158,6 +158,89 @@ class PipeManager:
     """
     Information about an observation necessary to process it, including
     cal file paths, image orientation and size, as well as flagging specs.
+
+    Attributes:
+        save_steps (bool): True to write each step to disk.
+        backplanes (bool): True to make backplanes, a flag map and std of
+            dark obs in detector POV.
+        verbose (bool): True to have the pipeline report what's happening.
+        smooth_shape (bool): True to apply the smooth shape correction.
+        local_root (Path): Where to write / find files locally.
+        line_start (int): For cropping an obs. Not used rn.
+        line_stop (int): For cropping an obs. Not used rn.
+        obs_id (str): Observation ID, assigned by the mission.
+        mode (str): Global or Target observation mode.
+        date (str): Obs date.
+        time (str): Obs time.
+        obs_temp (float): Obs detector temperature.
+        obs_beta_angle (float): Obs beta angle.
+        lines (int): Expected lines in image.
+        limb_dir (str): Limb dir, used for orienting L1B.
+        yaw_dir (str): Yaw dir, used for orienting L1B.
+        reverse_lines (bool): Used for orienting L0 to L1B.
+        reverse_samples (bool): Used for orienting L0 to L1B.
+        date_time (datetime): Reformat of obs date and time.
+        temp_des (str | None): If the obs is considered hot or cold in L2
+            processing.
+        dark_id (str): Dark observation ID used for processing.
+        dark_temp (float): Detector temp of dark observation.
+        closest_dark_id (str): Obs ID of dark closest in time to the
+            observation.
+        closest_dark_temp (float): Detector temp of dark observation closest in
+            time to the observation.
+        flag_id (str): Obs ID of BDE map used by the mission for flagging.
+        obs_flat_id (str): Obs ID of observation-based flat field used by the
+            mission.
+        l0_path (Path): Path to L0 data.
+        dark_path (Path): Path to L0 dark obs data.
+        l1b_label (Path): Path to L1B label, if it exists.
+        obs_flat_path (Path): Path to obs-based flat field.
+        flag_path (Path): Path to BDE map.
+        ssc_path (Path): Path to SSC file (now consolidated in
+            self.ssc_table_path).
+        lab_flat_path (Path): Path to lab flat field for the given obs mode.
+        rdn_gain_path (Path): Path to the RDN gain table.
+        rdn_spc_path (Path): Path to the SPC table.
+        rdn_cal_path (Path): Path to the RDN calibration table.
+        additional_flag_path (Path): Path to a supplemental flag file, not
+            made by the mission.
+        ssc_table_path (Path): Path to table of all SSC file data.
+        ghost_corr_factor (float): Correction factor for ghosting, defined by
+            the DPSIS.
+        l0_samples (int): Expected samples in L0 data of the given mode.
+        l0_channels (int): Expected channels in L0 data of the given mode.
+        l1b_samples (int): Expected samples in L1B data of the given mode.
+        l1b_channels (int): Expected channels in L1B data of the given mode.
+        omitted_channels (list[int]): Channels removed in L0 processing.
+        dark_cols (list[int]): Cols not receiving illumination.
+        vignetted_cols_left (list[int]): Cols receiving indirect illumination,
+            on the left side of the detector.
+        vignetted_cols_right (list[int]): Cols receiving indirect illumination,
+            on the right side of the detector.
+        vignetted_cols (list[int]): All cols receiving indirect illumination.
+        left_col_cutoff (int): Indice to trim cols to L1B shape on left.
+        right_col_cutoff (int): Index to trim cols to L1B shape on right.
+        read_out_cols (list[int]): Bad data columns, in L0 indices.
+        filter_seam_rows (list[int]): Bad data rows, in L0 indices.
+        degraded_channels (list[int]): Bad data channels, in L1B/L2 indices.
+        flicker_col_groups (dict[str, np.ndarray]): Known columns that
+            flicker across all bands.
+        l0_flicker_bands (slice): Good bands for detecting flickering in the
+            given mode.
+        l1b_flicker_bands (slice): Good bands for detecting flickering in the
+            given mode.
+        l0_min_cutoff (float): Min acceptable value for L0 data.
+        l1b_rdn_path (Path): L1B radiance path.
+        l1b_obs_path (Path): L1B obs data path.
+        l1b_tim_path (Path): L1B clock data path.
+        l1b_loc_path (Path): L1B location data path.
+        sol_spec_path (Path): Solar spectrum table path.
+        old_f_alpha_hil_path (Path): Alpha hil path for L2 proc.
+        new_f_alpha_hil_path (Path): Alpha hil path for L2 proc.
+        grnd_truth_path (Path): Ground truth table path for L2 proc, differs
+            by temp (temp_des).
+        stat_pol_path (Path): Statistical polishing path for L2 pro, differs
+            by temp (temp_des).
     """
 
     def __init__(self,
